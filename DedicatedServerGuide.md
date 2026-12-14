@@ -283,6 +283,47 @@ Toggle Tacview exporter. When true, missions will be automatically recorded
 ```json
 "EnableTacviewRecording":false
 ```
+#### TacviewRecordAdvancedTelemetry
+Record Advanced Tacview Telemetry data points that are not available for Tacview Starter
+```json
+"TacviewRecordAdvancedTelemetry":false
+```
+#### TacviewAircraftInterval
+Minimum polling interval (seconds) for Aircraft telemetry.
+```json
+"TacviewAircraftInterval":0.5
+```
+Min: `0.1`
+
+Max: `2.0`
+
+#### TacviewVehicleInterval
+Minimum polling interval (seconds) for Vehicle telemetry.
+```json
+"TacviewVehicleInterval":1.0
+```
+Min: `0.1`
+
+Max: `2.0`
+
+#### TacviewShipInterval
+Minimum polling interval (seconds) for Ship telemetry.
+```json
+"TacviewShipInterval":1.0
+```
+Min: `0.1`
+
+Max: `2.0`
+
+#### TacviewMissileInterval
+Minimum polling interval (seconds) for Bomb/Shell/Missile telemetry.
+```json
+"TacviewMissileInterval":0.5
+```
+Min: `0.1`
+
+Max: `2.0`
+
 #### TacviewExportPath
 Optional custom export path for Tacview files
 When left empty, it falls back to defaults based on Operating System.
