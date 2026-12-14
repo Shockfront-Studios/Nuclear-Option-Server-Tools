@@ -460,3 +460,52 @@ Clears the next overridden mission, reverting back to the standard rotation.
     "arguments": []
 }
 ```
+### `get-tacview-status`
+
+Retrieves the current Tacview ACMI recording status, output file path, and elapsed recording duration.
+
+```json
+{
+    "name": "get-tacview-status",
+    "arguments": []
+}
+```
+
+#### Response
+
+If Tacview is not currently recording, `filePath` will be an empty string and `duration` will be `0`.
+`duration` is in seconds.
+
+```json
+{
+    "isRecording": true,
+    "filePath": "/home/steam/Tacview/Tacview-20261214-180000-NuclearOption-Escalation.zip.acmi",
+    "duration": 342.5
+}
+```
+
+### `start-tacview`
+
+Starts a Tacview ACMI telemetry recording for the currently loaded mission.
+
+Returns `CommandError` if a recording is already in progress or if no mission is currently loaded.
+
+```json
+{
+    "name": "start-tacview",
+    "arguments": []
+}
+```
+
+### `stop-tacview`
+
+Stops the active Tacview ACMI telemetry recording and initiates file compression.
+
+Returns `CommandError` if Tacview is not currently recording.
+
+```json
+{
+    "name": "stop-tacview",
+    "arguments": []
+}
+```
