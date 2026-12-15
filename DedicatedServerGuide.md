@@ -83,6 +83,13 @@ steamcmd +force_install_dir /home/steam/NuclearOptionServer +login anonymous +ap
                 "Name": "Terminal Control"
             },
             "MaxTime": 7200.0
+        },
+        {
+            "Key": {
+                "Group": "BuiltIn",
+                "Name": "Cold Front"
+            },
+            "MaxTime": 7200.0
         }
     ],
     "VoteKick": {
