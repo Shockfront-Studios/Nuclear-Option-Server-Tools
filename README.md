@@ -6,6 +6,7 @@ This repository contains a collection of tools for managing a Nuclear Option ded
 
 - **[How to run dedicated server](./DedicatedServerGuide.md)**
 - **[ServerCommands](./ServerCommands/Readme.md)**: List of available server commands.
+- **[Changelog](./CHANGELOG.md)**: Changes to server config and commands for each game version.
 
 ## Tools
 
