@@ -1,3 +1,42 @@
+## Table of Contents
+
+- [How to run server](#how-to-run-server)
+- [Default Config](#default-config)
+- [Config Settings](#config-settings)
+  - [MissionDirectory](#missiondirectory)
+  - [ServerName](#servername)
+  - [MaxPlayers](#maxplayers)
+  - [Password](#password)
+  - [Port and QueryPort](#port-and-queryport)
+  - [BanListPaths](#banlistpaths)
+  - [DisableErrorKick](#disableerrorkick)
+  - [ErrorKickImmuneListPaths](#errorkickimmunelistpaths)
+  - [StaffListPaths](#stafflistpaths)
+  - [IdleBypass](#idlebypass)
+  - [NoPlayerStopTime](#noplayerstoptime)
+  - [PostMissionDelay](#postmissiondelay)
+  - [Hidden](#hidden)
+  - [ModdedServer](#moddedserver)
+  - [MissionRotation](#missionrotation-1)
+  - [VoteKick](#votekick)
+- [Tacview](#tacview)
+  - [EnableTacviewRecording](#enabletacviewrecording)
+  - [TacviewRecordAdvancedTelemetry](#tacviewrecordadvancedtelemetry)
+  - [TacviewAircraftInterval](#tacviewaircraftinterval)
+  - [TacviewVehicleInterval](#tacviewvehicleinterval)
+  - [TacviewShipInterval](#tacviewshipinterval)
+  - [TacviewMissileInterval](#tacviewmissileinterval)
+  - [TacviewExportPath](#tacviewexportpath)
+- [Mission Rotation](#mission-rotation)
+- [Loading Missions](#loading-missions)
+  - [Workshop missions](#workshop-missions)
+- [Troubleshooting](#troubleshooting)
+  - [Check if server started correctly](#check-if-server-started-correctly)
+  - [Steam Server Query](#steam-server-query)
+  - [NAT Reflection (running server on the same network as client)](#nat-reflection-running-server-on-the-same-network-as-client)
+
+
+
 ## How to run server
 
 - **Install SteamCMD** 
