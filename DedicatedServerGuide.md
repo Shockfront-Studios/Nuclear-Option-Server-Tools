@@ -8,7 +8,6 @@
   - [UDP ports](#udp-ports)
   - [Run Server (Linux)](#run-server-linux)
   - [Run Server (Windows)](#run-server-windows)
-  - [Custom config path](#custom-config-path)
   - [Configure DedicatedServerConfig.json](#configure-dedicatedserverconfigjson)
 - [Default Config](#default-config)
 - [Config Settings](#config-settings)
@@ -78,8 +77,11 @@ steamcmd +force_install_dir /home/steam/NuclearOptionServer +login anonymous +ap
     - `RunServer.bat` can be edited copied or modified to change how it is run
   - or run manually using `NuclearOptionServer.exe -logFile server.log -limitframerate 30`
 
-### use `-DedicatedServer <json path>` argument to set custom config path
-  - on linux this should be added to `RunServer.sh` 
+<br>
+
+> **Custom config path:** Use the `-DedicatedServer <json path>` argument to specify a custom configuration file.
+> 
+> On Linux, add this argument to `RunServer.sh`.
 
 ### **Configure** `DedicatedServerConfig.json`
   - After first running the server DedicatedServerConfig.json will be created with default values, you can then edit this to change the server settings
