@@ -1,6 +1,13 @@
 ## Table of Contents
 
 - [How to run server](#how-to-run-server)
+  - [Install SteamCMD](#install-steamcmd)
+  - [Install NuclearOptionServer](#install-nuclearoptionserver)
+  - [UDP ports](#udp-ports)
+  - [Run Server (Linux)](#run-server-linux)
+  - [Run Server (Windows)](#run-server-windows)
+  - [Custom config path](#custom-config-path)
+  - [Configure DedicatedServerConfig.json](#configure-dedicatedserverconfigjson)
 - [Default Config](#default-config)
 - [Config Settings](#config-settings)
   - [MissionDirectory](#missiondirectory)
@@ -35,15 +42,13 @@
   - [Steam Server Query](#steam-server-query)
   - [NAT Reflection (running server on the same network as client)](#nat-reflection-running-server-on-the-same-network-as-client)
 
-
-
 ## How to run server
 
-- **Install SteamCMD** 
+### **Install SteamCMD** 
   - instructions: https://developer.valvesoftware.com/wiki/SteamCMD
   - create user called `steam` or change `force_install_dir` to be your full path 
 
-- **Install NuclearOptionServer**
+### **Install NuclearOptionServer**
 template: 
 ```sh
 steamcmd +force_install_dir <install_dir> +login anonymous +app_update 3930080 -beta <branch> -betapassword <branch_pw> validate +quit
@@ -52,29 +57,29 @@ example:
 ```sh
 steamcmd +force_install_dir /home/steam/NuclearOptionServer +login anonymous +app_update 3930080 validate +quit
 ```
-- **UDP ports** 
+### **UDP ports** 
   - (defaults, can be changed in `DedicatedServerConfig.json`)
   - if running locally or behind firewall then these UDP ports might need to be opened to allow users to find and connect to the server
   - game port `7777`
   - query port `7778`
 
-- **Run Server (linux)**
+### **Run Server (linux)**
   - `cd NuclearOptionServer` enter the install directory
   - `chmod +x NuclearOptionServer.x86_64` *set server as executable*
   - `chmod +x RunServer.sh` *set the bash script as executable*
   - `./RunServer.sh`
     - `RunServer.sh` can be edited copied or modified to change how it is run
 
-- **Run Server (windows)**
+### **Run Server (windows)**
   - `cd NuclearOptionServer` enter the install directory
   - `./RunServer.bat`
     - `RunServer.bat` can be edited copied or modified to change how it is run
   - or run manually using `NuclearOptionServer.exe -logFile server.log -limitframerate 30`
 
-- use `-DedicatedServer <json path>` argument to set custom config path
+### use `-DedicatedServer <json path>` argument to set custom config path
   - on linux this should be added to `RunServer.sh` 
 
-- **Configure** `DedicatedServerConfig.json`
+### **Configure** `DedicatedServerConfig.json`
   - After first running the server DedicatedServerConfig.json will be created with default values, you can then edit this to change the server settings
   - See [ExampleConfig](ExampleConfig/) for a filled in example config, and example ban list, immune list and staff list files
 
