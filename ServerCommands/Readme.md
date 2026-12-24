@@ -2,11 +2,47 @@
 
 Remote commands can be enabled by adding `-ServerRemoteCommands [port]` when running from command line. If the port is not given then it will default to `7779`.
 
-## Command and Response Structures
+## Table of Contents
+
+- [Connection and Protocol](#connection-and-protocol)
+  - [Command Message (Client to Server)](#command-message-client-to-server)
+  - [Command Response (Server to Client)](#command-response-server-to-client)
+  - [Status Codes](#status-codes)
+- [Server Management](#server-management)
+  - [`update-ready`](#update-ready)
+  - [`send-chat-message`](#send-chat-message)
+  - [`reload-config`](#reload-config)
+  - [`get-server-id`](#get-server-id)
+- [Mission Management](#mission-management)
+  - [`get-mission-time`](#get-mission-time)
+  - [`get-mission`](#get-mission)
+  - [`set-time-remaining`](#set-time-remaining)
+  - [`set-next-mission`](#set-next-mission)
+  - [`get-mission-rotation`](#get-mission-rotation)
+  - [`set-mission-rotation`](#set-mission-rotation)
+  - [`clear-next-mission`](#clear-next-mission)
+- [Player Management](#player-management)
+  - [`get-player-list`](#get-player-list)
+  - [`kick-player`](#kick-player)
+  - [`unkick-player`](#unkick-player)
+  - [`clear-kicked-players`](#clear-kicked-players)
+- [Ban and Staff Management](#ban-and-staff-management)
+  - [`banlist-reload`](#banlist-reload)
+  - [`banlist-add`](#banlist-add)
+  - [`banlist-remove`](#banlist-remove)
+  - [`banlist-clear`](#banlist-clear)
+  - [`immunelist-clear`](#immunelist-clear)
+  - [`stafflist-reload`](#stafflist-reload)
+- [Tacview](#tacview)
+  - [`get-tacview-status`](#get-tacview-status)
+  - [`start-tacview`](#start-tacview)
+  - [`stop-tacview`](#stop-tacview)
+
+## Connection and Protocol
 
 All commands and responses are sent over a custom TCP format.
 
-### Command Message (Client $\rightarrow$ Server)
+### Command Message (Client to Server)
 
 This structure is used to send a command from the client to the server. It is serialized into **UTF8 JSON** and is preceded by a **4-byte length** prefix.
 
@@ -23,16 +59,16 @@ This structure is used to send a command from the client to the server. It is se
 
 **TCP Format:**
 
-1.  **4 Bytes:** Length of the JSON data (Little-Endian).
-2.  **Length Bytes:** UTF8 JSON string of the `CommandMessage` struct.
+1. **4 Bytes:** Length of the JSON data (Little-Endian).
+2. **Length Bytes:** UTF8 JSON string of the `CommandMessage` struct.
 
-### Command Response (Server $\rightarrow$ Client)
+### Command Response (Server to Client)
 
 **TCP Format:**
 
-1.  **4 Bytes:** The `StatusCode` as an integer (e.g., `2000` for Success).
-2.  **4 Bytes:** Length of the Json data (0 if no body is present).
-3.  **Length Bytes:** UTF8 JSON data (only present if length \> 0).
+1. **4 Bytes:** The `StatusCode` as an integer (e.g., `2000` for Success).
+2. **4 Bytes:** Length of the Json data (0 if no body is present).
+3. **Length Bytes:** UTF8 JSON data (only present if length > 0).
 
 ### Status Codes
 
@@ -49,9 +85,7 @@ This structure is used to send a command from the client to the server. It is se
 | **5001** | `CommandError` | An error occurred during the execution of the command's logic. |
 | **5002** | `ConfigError` | The server configuration prevents the command from completing (e.g., no ban lists configured). |
 
------
-
-## Default Server Commands
+## Server Management
 
 ### `update-ready`
 
@@ -93,6 +127,27 @@ If path is given it will load the new file, otherwise it will reload the previou
     ]
 }
 ```
+
+### `get-server-id`
+
+Retrieves the Steam ID of the server.
+
+```json
+{
+    "name": "get-server-id",
+    "arguments": []
+}
+```
+
+#### Response
+
+```json
+{
+    "serverId": "01234567891234567"
+}
+```
+
+## Mission Management
 
 ### `get-mission-time`
 
@@ -149,74 +204,6 @@ Retrieves the currently running mission and the next mission scheduled.
 }
 ```
 
-### `get-server-id`
-
-Retrieves the Steam ID of the server.
-
-```json
-{
-    "name": "get-server-id",
-    "arguments": []
-}
-```
-
-#### Response
-
-```json
-{
-    "serverId": "01234567891234567"
-}
-```
-
-### `get-player-list`
-
-Retrieves the current connected player list from the server.
-
-```json
-{
-    "name": "get-player-list",
-    "arguments": []
-}
-```
-
-#### Response
-The dedicated server returns only the `steamId`, `faction`, `playerIndex` and `serverTag` fields (the `displayName` field has been removed since the server runs headlessly and does not cache names).
-
-The external server can fetch steam name using Steam's Web API.
-
-Players who are still loading into the map are included.
-
-```json
-{
-    "Players": [
-        {
-            "steamId": "0123456789",
-            "faction": "Boscali",
-            "playerIndex": 1,
-            "serverTag": "ADMIN"
-        },
-        {
-            "steamId": "9876543210",
-            "faction": "Primeva",
-            "playerIndex": 2,
-            "serverTag": ""
-        }
-    ]
-}
-```
-
-`playerIndex` is the player's number shown in game (eg `[3] PlayerName` in chat or on the leaderboard):
-- 1-based, `0` means not assigned yet
-- Stays the same if the player reconnects during the same mission
-- Changes when the mission changes: connected players are renumbered `1..N`, and a player who rejoins after a mission change gets a new index
-- Older game servers don't send this field, treat it as optional (default `0`)
-
-**NOTE:** Do not store `playerIndex` as a player's identity, always store `steamId`. To target a player by `playerIndex` (eg kick/ban), call `get-player-list` first to find their `steamId`, then use the `steamId` based command.
-
-`serverTag` is the tag shown next to the player's name in game:
-- Empty if the player has no tag set, or is still loading
-- Older game servers don't send this field, treat it as optional (default `""`)
-
 ### `set-time-remaining`
 
 Sets the remaining time for the current mission, in seconds
@@ -242,133 +229,6 @@ Sets the mission to be loaded next after the current one concludes.
         "Escalation", // name
         "3600.0" // max time (in seconds)
     ]
-}
-```
-
-### `kick-player`
-
-Kicks a player from the server.
-
-If kicked the player will be unable to rejoin until the server starts.
-
-```json
-{
-    "name": "kick-player",
-    "arguments": [
-        "0123456789", // ulong SteamID to kick
-    ]
-}
-```
-
-### `unkick-player`
-
-Removes player from kick list, allowing them to rejoin.
-
-```json
-{
-    "name": "unkick-player",
-    "arguments": [
-        "0123456789", // ulong SteamID to kick
-    ]
-}
-```
-
-
-### `clear-kicked-players`
-
-Clears the list of kicked players allowing them to rejoin.
-
-```json
-{
-    "name": "clear-kicked-players",
-    "arguments": []
-}
-```
-
-### `banlist-reload`
-
-Reloads the ban list and error kick immune list from the files in server config (`BanListPaths` and `ErrorKickImmuneListPaths`).
-
-**NOTE:** Will only add new Ids, use `banlist-clear` (ban list) or `immunelist-clear` (immune list) before reload if you want to remove all ids first before loading the files again
-
-```json
-{
-    "name": "banlist-reload",
-    "arguments": []
-}
-```
-
-### `banlist-add`
-
-Adds a SteamID to the ban list appends it to the first configured ban file.
-
-```json
-{
-    "name": "banlist-add",
-    "arguments": [
-        "0123456789", // ulong SteamID to ban
-        "cheating", // optional reason
-    ]
-}
-```
-
-### `banlist-remove`
-
-Removes a SteamID from the ban list and from the first configured ban file
-
-```json
-{
-    "name": "banlist-remove",
-    "arguments": [
-        "0123456789", // ulong SteamID to unban
-    ]
-}
-```
-
-### `banlist-clear`
-
-Clears the ban list loaded in the Authenticator. **NOTE:** This command does **not** modify any ban list files. 
-
-Does not clear the error kick immune list, use `immunelist-clear` for that.
-
-```json
-{
-    "name": "banlist-clear",
-    "arguments": []
-}
-```
-
-### `immunelist-clear`
-
-Clears the error kick immune list loaded in the Authenticator. **NOTE:** This command does **not** modify any immune list files.
-
-Use `banlist-reload` after to load the files from `ErrorKickImmuneListPaths` again, eg after removing an id from a file.
-
-Older game servers don't have this command and will reply with `UnknownCommand`.
-
-```json
-{
-    "name": "immunelist-clear",
-    "arguments": []
-}
-```
-
-### `stafflist-reload`
-
-Reloads the staff list from the files in `StaffListPaths` in server config, and updates players in the match whose permission level or tag changed. See `DedicatedServerGuide.md` for the staff list file format.
-
-**NOTE:** Unlike `banlist-reload`, this is a full sync with the files. Players removed from the files go back to `Player` level with no tag, so there is no clear command.
-
-**NOTE:** Assumes no mods are setting permission levels or tags. A player removed from the files has their level and tag reset, even if a mod set them.
-
-`reload-config` also reloads the staff list in the same way.
-
-Older game servers don't have this command and will reply with `UnknownCommand`.
-
-```json
-{
-    "name": "stafflist-reload",
-    "arguments": []
 }
 ```
 
@@ -460,6 +320,189 @@ Clears the next overridden mission, reverting back to the standard rotation.
     "arguments": []
 }
 ```
+
+## Player Management
+
+### `get-player-list`
+
+Retrieves the current connected player list from the server.
+
+```json
+{
+    "name": "get-player-list",
+    "arguments": []
+}
+```
+
+#### Response
+
+The dedicated server returns only the `steamId`, `faction`, `playerIndex` and `serverTag` fields (the `displayName` field has been removed since the server runs headlessly and does not cache names).
+
+The external server can fetch steam name using Steam's Web API.
+
+Players who are still loading into the map are included.
+
+```json
+{
+    "Players": [
+        {
+            "steamId": "0123456789",
+            "faction": "Boscali",
+            "playerIndex": 1,
+            "serverTag": "ADMIN"
+        },
+        {
+            "steamId": "9876543210",
+            "faction": "Primeva",
+            "playerIndex": 2,
+            "serverTag": ""
+        }
+    ]
+}
+```
+
+`playerIndex` is the player's number shown in game (eg `[3] PlayerName` in chat or on the leaderboard):
+- 1-based, `0` means not assigned yet
+- Stays the same if the player reconnects during the same mission
+- Changes when the mission changes: connected players are renumbered `1..N`, and a player who rejoins after a mission change gets a new index
+- Older game servers don't send this field, treat it as optional (default `0`)
+
+**NOTE:** Do not store `playerIndex` as a player's identity, always store `steamId`. To target a player by `playerIndex` (eg kick/ban), call `get-player-list` first to find their `steamId`, then use the `steamId` based command.
+
+`serverTag` is the tag shown next to the player's name in game:
+- Empty if the player has no tag set, or is still loading
+- Older game servers don't send this field, treat it as optional (default `""`)
+
+### `kick-player`
+
+Kicks a player from the server.
+
+If kicked the player will be unable to rejoin until the server starts.
+
+```json
+{
+    "name": "kick-player",
+    "arguments": [
+        "0123456789", // ulong SteamID to kick
+    ]
+}
+```
+
+### `unkick-player`
+
+Removes player from kick list, allowing them to rejoin.
+
+```json
+{
+    "name": "unkick-player",
+    "arguments": [
+        "0123456789", // ulong SteamID to kick
+    ]
+}
+```
+
+### `clear-kicked-players`
+
+Clears the list of kicked players allowing them to rejoin.
+
+```json
+{
+    "name": "clear-kicked-players",
+    "arguments": []
+}
+```
+
+## Ban and Staff Management
+
+### `banlist-reload`
+
+Reloads the ban list and error kick immune list from the files in server config (`BanListPaths` and `ErrorKickImmuneListPaths`).
+
+**NOTE:** Will only add new Ids, use `banlist-clear` (ban list) or `immunelist-clear` (immune list) before reload if you want to remove all ids first before loading the files again
+
+```json
+{
+    "name": "banlist-reload",
+    "arguments": []
+}
+```
+
+### `banlist-add`
+
+Adds a SteamID to the ban list appends it to the first configured ban file.
+
+```json
+{
+    "name": "banlist-add",
+    "arguments": [
+        "0123456789", // ulong SteamID to ban
+        "cheating", // optional reason
+    ]
+}
+```
+
+### `banlist-remove`
+
+Removes a SteamID from the ban list and from the first configured ban file
+
+```json
+{
+    "name": "banlist-remove",
+    "arguments": [
+        "0123456789", // ulong SteamID to unban
+    ]
+}
+```
+
+### `banlist-clear`
+
+Clears the ban list loaded in the Authenticator. **NOTE:** This command does **not** modify any ban list files.
+
+Does not clear the error kick immune list, use `immunelist-clear` for that.
+
+```json
+{
+    "name": "banlist-clear",
+    "arguments": []
+}
+```
+
+### `immunelist-clear`
+
+Clears the error kick immune list loaded in the Authenticator. **NOTE:** This command does **not** modify any immune list files.
+
+Use `banlist-reload` after to load the files from `ErrorKickImmuneListPaths` again, eg after removing an id from a file.
+
+Older game servers don't have this command and will reply with `UnknownCommand`.
+
+```json
+{
+    "name": "immunelist-clear",
+    "arguments": []
+}
+```
+
+### `stafflist-reload`
+
+Reloads the staff list from the files in `StaffListPaths` in server config, and updates players in the match whose permission level or tag changed. See `DedicatedServerGuide.md` for the staff list file format.
+
+**NOTE:** Unlike `banlist-reload`, this is a full sync with the files. Players removed from the files go back to `Player` level with no tag, so there is no clear command.
+
+**NOTE:** Assumes no mods are setting permission levels or tags. A player removed from the files has their level and tag reset, even if a mod set them.
+
+`reload-config` also reloads the staff list in the same way.
+
+Older game servers don't have this command and will reply with `UnknownCommand`.
+
+```json
+{
+    "name": "stafflist-reload",
+    "arguments": []
+}
+```
+
+## Tacview
+
 ### `get-tacview-status`
 
 Retrieves the current Tacview ACMI recording status, output file path, and elapsed recording duration.
