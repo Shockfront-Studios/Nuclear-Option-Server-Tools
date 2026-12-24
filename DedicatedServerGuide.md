@@ -25,7 +25,7 @@
   - [PostMissionDelay](#postmissiondelay)
   - [Hidden](#hidden)
   - [ModdedServer](#moddedserver)
-  - [MissionRotation](#missionrotation-1)
+  - [MissionRotation](#missionrotation)
   - [VoteKick](#votekick)
 - [Tacview](#tacview)
   - [EnableTacviewRecording](#enabletacviewrecording)
